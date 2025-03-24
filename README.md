@@ -1,6 +1,6 @@
 # Forest of Evolutionary Hierarchical Classifiers (FEHC)
 
-* Code for the manuscript "To Combat Multi-class Imbalanced Problems by Aggregating Evolutionary Hierarchical Classifiers" (In Submission)
+* Code for paper `Ning, Zhihan, Zhixing Jiang, and David Zhang. "To combat multiclass imbalanced problems by aggregating evolutionary hierarchical classifiers." IEEE Transactions on Neural Networks and Learning Systems (2024).`
 
 * Required Python 3 packages: 
     1. `sklearn` (https://github.com/scikit-learn/scikit-learn)

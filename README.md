@@ -1,24 +1,76 @@
 # Forest of Evolutionary Hierarchical Classifiers (FEHC)
 
-* Code for paper `Ning, Zhihan, Zhixing Jiang, and David Zhang. "To combat multiclass imbalanced problems by aggregating evolutionary hierarchical classifiers." IEEE Transactions on Neural Networks and Learning Systems (2024).`
+FEHC tackles multiclass classification when class frequencies are uneven. A genetic search selects the hierarchy, features, and candidate classifier for each hierarchical model. Stratified underbagging addresses class imbalance, and the forest combines the models' predictions.
 
-* Required Python 3 packages: 
-    1. `sklearn` (https://github.com/scikit-learn/scikit-learn)
-    2. `imblearn` (https://github.com/scikit-learn-contrib/imbalanced-learn)
-    3. `joblib` (for dataset loading, `datasets = joblib.load('MCIDatasets.pkl')`)
+**Paper** · [To Combat Multiclass Imbalanced Problems by Aggregating Evolutionary Hierarchical Classifiers](https://doi.org/10.1109/TNNLS.2024.3383672) · *IEEE Transactions on Neural Networks and Learning Systems*, 2025
 
-* FEHC is compatible with most sklearn APIs but is not strictly tested.
+## Installation
 
-* Import: `from FEHCClassifier import FEHCClassifier`
+Install directly from GitHub.
 
-* Train: `fit(X, y)`, with target $y_i \in \{0, ..., K - 1\}$ as the labels.
+```bash
+python -m pip install "git+https://github.com/CUHKSZ-NING/FEHCClassifier.git"
+```
 
-* Predict: `predict(X)` (hard prediction), `predict_proba(X)` (probabilistic prediction), or `predict(X, n_estimator=1)` (using the EHMC instead of ESAE to predict, faster but possibly leading to performance degradation).
+For a local checkout, run this command from the repository root.
 
-* Non-trivital parameters: 
-    1. `base_estimators`: dict, `default={'DT': DecisionTreeClassifier()}`, candidate classifier set $\mathcal{C}$, should have predict_proba() function"
-    2. `n_estimators`: int, `default=30`, "the number of EHMCs $k$ in the FEHC"
-    3. `population`: int, `default=10`, "the population size $\theta_P$ of the MCGA"
-    4. `iteration`: int, `default=5`, "the number of iteration rounds $\theta_I$ of the MCGA"
- 
-* Related multi-class imbalanced datasets can be found in [Releases](https://github.com/CUHKSZ-NING/FEHCClassifier/releases).
+```bash
+python -m pip install '.'
+```
+
+## Quickstart
+
+```python
+import random
+
+import numpy as np
+from sklearn.datasets import make_classification
+from sklearn.model_selection import train_test_split
+
+from fehc import FEHCClassifier
+
+random.seed(7)
+np.random.seed(7)
+
+X, y = make_classification(
+    n_samples=240, n_features=8, n_informative=5,
+    n_classes=3, n_clusters_per_class=1, weights=[0.65, 0.23, 0.12],
+    random_state=7,
+)
+X_train, X_test, y_train, _ = train_test_split(
+    X, y, test_size=0.25, stratify=y, random_state=7,
+)
+model = FEHCClassifier(n_estimators=2, population=4, iteration=2, verbose=False)
+model.fit(X_train, y_train)
+
+predictions = model.predict(X_test)
+probabilities = model.predict_proba(X_test)
+print(predictions.shape, probabilities.shape)
+```
+
+Existing scripts can still use `from FEHCClassifier import FEHCClassifier`.
+
+## Inputs and outputs
+
+- `X` is a dense numeric array. `y` is a one-dimensional array of consecutive integer labels from `0` to `n_classes - 1`.
+- `predict(X)` returns class labels. `predict_proba(X)` has one column per class, in integer-label order.
+- `base_estimators` is an optional dictionary of candidate classifiers with `predict_proba`. `n_estimators`, `population`, and `iteration` control the forest size and genetic search. Pass `n_test_estimators=1` to `predict` or `predict_proba` to use a single hierarchical classifier.
+
+## Reproducing the paper
+
+See the repository's [Releases](https://github.com/CUHKSZ-NING/FEHCClassifier/releases) for the benchmark data listed in the original README. The paper describes the multiclass evaluation protocol and the full search settings.
+
+## Citation
+
+```bibtex
+@article{ning2025fehc,
+  title = {To Combat Multiclass Imbalanced Problems by Aggregating Evolutionary Hierarchical Classifiers},
+  author = {Ning, Zhihan and Jiang, Zhixing and Zhang, David},
+  journal = {IEEE Transactions on Neural Networks and Learning Systems},
+  year = {2025},
+  volume = {36},
+  number = {3},
+  pages = {5258--5272},
+  doi = {10.1109/TNNLS.2024.3383672}
+}
+```

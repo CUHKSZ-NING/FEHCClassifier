@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fehc-classifier"
+version = "0.1.0"
+description = "Forest of evolutionary hierarchical classifiers for imbalanced multiclass learning."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26.4",
+    "scikit-learn>=1.4.2",
+    "imbalanced-learn>=0.12.4",
+]
+
+[project.urls]
+Repository = "https://github.com/CUHKSZ-NING/FEHCClassifier"
+Paper = "https://doi.org/10.1109/TNNLS.2024.3383672"
+
+[tool.setuptools]
+packages = ["fehc"]
+py-modules = ["FEHCClassifier","Individual","Tools"]
